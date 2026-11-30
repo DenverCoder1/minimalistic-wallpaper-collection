@@ -86,6 +86,42 @@ function displayImage($url)
     exit;
 }
 
+/**
+ * Return random images as JSON
+ *
+ * @param array<int, array<string, string>> $images The list of images
+ */
+function returnRandomImagesAsJson($images)
+{
+    header("Access-Control-Allow-Origin: *");
+    header("Content-Type: application/json; charset=utf-8");
+
+    if (empty($images)) {
+        http_response_code(500);
+        echo json_encode(["error" => "No wallpapers are available."]);
+        exit;
+    }
+
+    $count_parameter = $_GET['count'] ?? '1';
+    $count = is_string($count_parameter) ? filter_var($count_parameter, FILTER_VALIDATE_INT) : false;
+    if ($count === false || $count < 1) {
+        $count = 1;
+    }
+    $count = min($count, count($images));
+
+    $random_images = $images;
+    shuffle($random_images);
+    $wallpapers = array_map(function ($image) {
+        return [
+            "filename" => $image["name"],
+            "source_url" => $image["download_url"],
+        ];
+    }, array_slice($random_images, 0, $count));
+
+    echo json_encode(["wallpapers" => $wallpapers], JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 function updateImagesJson($githubToken = null)
 {
     $REPO = "DenverCoder1/minimalistic-wallpaper-collection";

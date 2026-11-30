@@ -34,10 +34,18 @@ $remaining_gallery_images = array_slice($gallery_images, $INITIAL_GALLERY_BATCH)
 
 // if the random query string parameter is set, pick a random image
 if (isset($_GET['random'])) {
+    $response_type = $_GET['response'] ?? 'redirect';
     if (empty($images)) {
         exit("Error: images could not be parsed from GitHub API: " . print_r($images_json, true));
     }
 
+    // if the response type is JSON, return random images as a JSON array
+    if ($response_type === 'json') {
+        returnRandomImagesAsJson($images);
+        exit;
+    }
+
+    // otherwise, pick a random image and redirect to it
     $random_image = $images[array_rand($images)];
     displayImage($random_image["download_url"]);
 }
