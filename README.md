@@ -40,14 +40,16 @@ By default, the API redirects to the selected wallpaper hosted on GitHub. To rec
 https://minimalistic-wallpaper.demolab.com/?random&response=json
 ```
 
-The JSON response always contains a `wallpapers` array, including when it has only one wallpaper. Each entry includes the filename and source URL:
+The JSON response always contains a `wallpapers` array, including when it has only one wallpaper. Each entry includes the filename, author, title, and source URL:
 
 ```json
 {
   "wallpapers": [
     {
-      "filename": "example-wallpaper.jpg",
-      "source_url": "https://raw.githubusercontent.com/DenverCoder1/minimalistic-wallpaper-collection/main/images/example-wallpaper.jpg"
+      "filename": "alena_aenami-any_minute_now.jpg",
+      "author": "Alena Aenami",
+      "title": "Any Minute Now",
+      "source_url": "https://raw.githubusercontent.com/DenverCoder1/minimalistic-wallpaper-collection/main/images/alena_aenami-any_minute_now.jpg"
     }
   ]
 }
@@ -72,3 +74,18 @@ All images appearing in the images directory contain the author (sometimes this 
 - New wallpapers may be suggested by opening a pull request, but as this is a personal wallpaper collection, it is up to my discretion whether or not the wallpaper will be accepted
 - If you are able to find or create higher resoluion versions of the existing wallpapers, feel free to do so and open a PR. Images should be at least 1920x1080, the preferrable size is 3840x2160, larger than this is not necessary. Note that a resized image is not considered higher resolution, however, an image upscaled using an AI image restoration model can be used if the output is not pixelated or blurry.
 - Issues and pull requests regarding improvements to the website or API are welcome
+
+### Filename Format
+
+The filename for each wallpaper should follow this structure to ensure consistency and proper attribution.
+
+```text
+author_name-full_title.ext
+```
+
+Replace spaces in the author name and title with underscores, and use a single hyphen to separate the author from the title. To include a hyphen within either the author name or title, write it as two consecutive hyphens.
+
+Examples:
+
+- Alena Aenami's "Any Minute Now" → `alena_aenami-any_minute_now.jpg`
+- vorgbardo's "1960s Sci-Fi Planet" → `vorgbardo-1960s_sci--fi_planet.jpg`

@@ -212,7 +212,7 @@ $og_image = !empty($gallery_images) ? $gallery_images[0]["full"] : "";
 
     <div class="gallery" id="gallery">
         <?php foreach ($initial_gallery_images as $image) : ?>
-            <a href="<?= $image["full"]; ?>" class="glightbox" data-alt="<?= $image["name"]; ?>" data-description="<?= $image["name"]; ?>">
+            <a href="<?= $image["full"]; ?>" class="glightbox" data-alt="<?= $image["name"]; ?>" data-description="<?= htmlspecialchars($image["description"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8"); ?>">
                 <img src="<?= $image["thumbnail"]; ?>" loading="lazy" alt="<?= $image["name"]; ?>" title="<?= $image["name"]; ?>" class="loading">
             </a>
         <?php endforeach; ?>
@@ -301,7 +301,7 @@ $og_image = !empty($gallery_images) ? $gallery_images[0]["full"] : "";
                     link.href = image.full;
                     link.className = "glightbox";
                     link.dataset.alt = image.name;
-                    link.dataset.description = image.name;
+                    link.dataset.description = image.description;
 
                     const img = document.createElement("img");
                     img.src = image.thumbnail;
@@ -422,7 +422,7 @@ $og_image = !empty($gallery_images) ? $gallery_images[0]["full"] : "";
                 // get the description and add the dimensions if not already present
                 const description = slide.slideConfig.description;
                 const parts = description.split(" • ");
-                parts[1] = ` ${width}x${height}`;
+                parts[parts.length - 1] = `${parts[parts.length - 1]} • ${width}x${height}`;
                 slide.slideConfig.description = parts.join(" • ");
                 // update the description
                 slide.slide.querySelector(".gslide-desc").innerText = slide.slideConfig.description;

@@ -55,6 +55,64 @@ function parseImageEntries($decodedResponse)
 }
 
 /**
+ * Extract the author and title encoded in an image filename.
+ *
+ * @param string $filename The image filename
+ * @return array{author: string, title: string} The decoded author and title
+ */
+function parseImageFilename($filename)
+{
+    $name = pathinfo($filename, PATHINFO_FILENAME);
+    $separator = null;
+
+    for ($i = 0, $length = strlen($name); $i < $length; $i += ($name[$i] === "-" && ($name[$i + 1] ?? null) === "-" ? 2 : 1)) {
+        if ($name[$i] === "-" && ($name[$i + 1] ?? null) !== "-") {
+            $separator = $i;
+            break;
+        }
+    }
+
+    if ($separator === null) {
+        $author = "unknown";
+        $title = $name;
+    } else {
+        $author = substr($name, 0, $separator);
+        $title = substr($name, $separator + 1);
+    }
+
+    $decode = function ($value, $isTitle = false) {
+        $value = str_replace(["--", "_"], ["-", " "], $value);
+        $value = ucwords($value, " \t\r\n\f\v-");
+
+        if (!$isTitle) {
+            return $value;
+        }
+
+        $connectors = ["a", "an", "and", "as", "at", "but", "by", "for", "from", "if", "in", "into", "nor", "of", "off", "on", "onto", "or", "out", "over", "per", "so", "the", "to", "up", "upon", "via", "with", "yet"];
+        $parts = preg_split("/([ -])/", $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $firstWord = true;
+
+        foreach ($parts as &$part) {
+            if ($part === " " || $part === "-") {
+                continue;
+            }
+
+            if (!$firstWord && in_array(strtolower($part), $connectors, true)) {
+                $part = strtolower($part);
+            }
+            $firstWord = false;
+        }
+
+        return implode("", $parts);
+    };
+
+    return [
+        "author" => $decode($author),
+        "title" => $decode($title, true),
+    ];
+}
+
+/**
  * Build the gallery payload used by the page.
  *
  * @param array<int, array<string, mixed>> $images The valid image entries
@@ -65,9 +123,13 @@ function buildGalleryImages($images, $imgproxyPrefix)
 {
     return array_map(function ($image) use ($imgproxyPrefix) {
         $name = $image["name"];
+        $metadata = parseImageFilename($name);
 
         return [
             "name" => $name,
+            "author" => $metadata["author"],
+            "title" => $metadata["title"],
+            "description" => "'" . $metadata["title"] . "' by " . $metadata["author"],
             "full" => $image["download_url"],
             "thumbnail" => $imgproxyPrefix . rawurlencode($name),
         ];
@@ -112,8 +174,12 @@ function returnRandomImagesAsJson($images)
     $random_images = $images;
     shuffle($random_images);
     $wallpapers = array_map(function ($image) {
+        $metadata = parseImageFilename($image["name"]);
+
         return [
             "filename" => $image["name"],
+            "author" => $metadata["author"],
+            "title" => $metadata["title"],
             "source_url" => $image["download_url"],
         ];
     }, array_slice($random_images, 0, $count));
