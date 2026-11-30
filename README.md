@@ -20,26 +20,42 @@ To use these wallpapers on your laptop, you may clone this repository and set th
 
 ## API
 
-The website also includes a random wallpaper API, so you can request random wallpapers from the collection using a web request.
+The website also includes a random wallpaper API, so you can request random wallpapers from the collection using a web request. This API can be used for setting daily wallpapers on a mobile device by combining it with an app such as IFTTT or from any other automation tool that supports web requests.
 
 To use the API, simply make a request to:
 
-```md
+```url
 https://minimalistic-wallpaper.demolab.com/?random
 ```
 
-To get multiple random images at once, it is recommended to change the URL slightly to avoid caching. For example,
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `random` | Any | Selects a random wallpaper. You can vary its value (for example, `?random=1`, `?random={{UUID}}`) to avoid caching. |
+| `response` | String | Response format: `redirect` (default) redirects to the wallpaper; `json` returns wallpaper details as JSON. |
+| `count` | Integer | Number of wallpapers to return when `response=json`. Defaults to `1`; there is no fixed upper limit. |
+
+By default, the API redirects to the selected wallpaper hosted on GitHub. To receive a JSON response instead, set `response=json`:
 
 ```md
-https://minimalistic-wallpaper.demolab.com/?random=1
-https://minimalistic-wallpaper.demolab.com/?random=2
-https://minimalistic-wallpaper.demolab.com/?random=3
+https://minimalistic-wallpaper.demolab.com/?random&response=json
 ```
 
-This API can be used for setting daily wallpapers on a mobile device by combining it with an app such as IFTTT.
+The JSON response always contains a `wallpapers` array, including when it has only one wallpaper. Each entry includes the filename and source URL:
+
+```json
+{
+  "wallpapers": [
+    {
+      "filename": "example-wallpaper.jpg",
+      "source_url": "https://raw.githubusercontent.com/DenverCoder1/minimalistic-wallpaper-collection/main/images/example-wallpaper.jpg"
+    }
+  ]
+}
+```
+
+Use the optional `count` parameter with `response=json` to request multiple wallpapers. It defaults to `1` and has no fixed upper limit; if fewer wallpapers are available than requested, all available wallpapers are returned.
 
 > **Note**
-> The API always redirects to the image hosted on GitHub.
 > The `redirect` parameter is deprecated and ignored.
 
 ## Projectivity Plugin
